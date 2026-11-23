@@ -57,3 +57,85 @@ setInterval(() => {
 
     showBlock(currentIndex);
 }, 3000);
+
+
+
+
+const somInput = document.querySelector("#som");
+const usdInput = document.querySelector("#usd");
+const eurInput = document.querySelector("#eur");
+const error = document.querySelector("#error");
+
+const converter = async (element) => {
+    element.oninput = async () => {
+        try {
+            const response = await fetch("../data/converter.json");
+            const { usd, eur } = await response.json();
+
+            if (element.value === "") {
+                somInput.value = "";
+                usdInput.value = "";
+                eurInput.value = "";
+                return;
+            }
+            let som;
+            if (element.id === "som") {
+                som = Number(element.value);
+            } else if (element.id === "usd") {
+                som = Number(element.value) * usd;
+            } else if (element.id === "eur") {
+                som = Number(element.value) * eur;
+            }
+            const color = "black";
+
+            somInput.value = element.id === "som" ? som : som.toFixed(2);
+            usdInput.value = element.id === "usd" ? element.value : (som / usd).toFixed(2);
+            eurInput.value = element.id === "eur" ? element.value : (som / eur).toFixed(2);
+
+        } catch (err) {
+            error.style.color = "red";
+            error.textContent = "Произошла ошибка в запросе";
+        }
+    };
+};
+converter(somInput);
+converter(usdInput);
+converter(eurInput);
+
+const card = document.querySelector(".card");
+const btnPrev = document.querySelector("#btn-prev");
+const btnNext = document.querySelector("#btn-next");
+
+let idTodo = 1;
+
+const TODO_API = (id) => `https://jsonplaceholder.typicode.com/todos/${id}`;
+
+const fetchTodo = async (direction = 0) => {
+    try {
+        if (direction === 1) {
+            idTodo = idTodo === 200 ? 1 : idTodo + 1;
+        } else if (direction === -1) {
+            idTodo = idTodo === 1 ? 200 : idTodo - 1;
+        }
+
+        const response = await fetch(TODO_API(idTodo));
+        const { id, title, completed, userId } = await response.json();
+
+        const color = completed ? "green" : "red";
+        card.style.borderColor = color;
+
+        card.innerHTML = `
+            <p>ID: ${id}</p>
+            <p>${title}</p>
+            <p style="color: ${color}">${completed ? "Completed" : "Not completed"}</p>
+        `;
+
+    } catch (error) {
+        console.warn("Произошла ошибка:", error.message);
+    }
+};
+
+btnNext.onclick = () => fetchTodo(1);
+btnPrev.onclick = () => fetchTodo(-1);
+
+fetchTodo();
