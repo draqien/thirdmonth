@@ -225,3 +225,64 @@ runSequence();
 // runAll();
 // runAllSettled();
 // runRace();
+
+
+
+
+
+const form = document.querySelector("#form");
+const agreement = document.querySelector("#agreement");
+const result1 = document.querySelector("#result1");
+
+const URL = "https://jsonplaceholder.typicode.com/posts";
+
+const sendRequest = async (data, type) => {
+    try {
+        const options = {
+            method: "POST",
+            body: data
+        };
+
+        if (type === "json") {
+            options.headers = {
+                "Content-Type": "application/json"
+            };
+        }
+
+        const response = await fetch(URL, options);
+
+        if (!response.ok) {
+            throw new Error(`HTTP ошибка: ${response.status}`);
+        }
+
+        const responseData = await response.json();
+
+        result1.textContent = `Успешно отправлено! ID: ${responseData.id}`;
+        console.log("Ответ сервера:", responseData);
+
+    } catch (error) {
+        result1.textContent = "Ошибка отправки данных";
+        console.error("Ошибка:", error.message);
+    }
+};
+
+form.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    if (!agreement.checked) {
+        result1.textContent = "Необходимо дать согласие на обработку данных!";
+        return;
+    }
+
+    const formData = new FormData(form);
+    const submitter = event.submitter;
+
+    if (submitter.id === "send-json") {
+        const data = Object.fromEntries(formData.entries());
+
+        sendRequest(JSON.stringify(data), "json");
+
+    } else if (submitter.id === "send-formdata") {
+        sendRequest(formData, "formdata");
+    }
+});
