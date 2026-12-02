@@ -139,3 +139,39 @@ btnNext.onclick = () => fetchTodo(1);
 btnPrev.onclick = () => fetchTodo(-1);
 
 fetchTodo();
+
+
+
+const cityInput = document.querySelector(".cityName");
+const searchBtn = document.querySelector("#search");
+const cityName = document.querySelector(".city");
+const tempName = document.querySelector(".temp");
+
+const BASE_API = 'https://api.openweathermap.org/data/2.5/weather';
+const API_KEY = '1c48984d73640c79225273ee499bae37';
+
+const fetchWeather = async () => {
+    if (cityInput.value !== "") {
+        try {
+            const response = await fetch(`${BASE_API}?q=${cityInput.value}&lang=ru&units=metric&appid=${API_KEY}`);
+            if (response.status === 404) throw new Error("Укажите правильное название города!")
+            const data = await response.json();
+            return data;
+
+        } catch (err) {
+            cityName.textContent = err.message;
+            tempName.textContent = "";
+        }
+    } else {
+        cityName.textContent = "Укажите название города!";
+        tempName.textContent = "";
+
+    }
+}
+
+searchBtn.onclick = async () => {
+    const {main: {temp}, name} = await fetchWeather();
+    cityName.textContent = name;
+    tempName.textContent = temp;
+    cityInput.value = "";
+}
